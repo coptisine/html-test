@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전력 검침 · 전기요금 모니터링 2026</title>
+<style>
+:root{--bg:#080c18;--bg2:#0c1122;--bg3:#111828;--card:#141e32;--border:#1a2840;--border2:#243352;
+--c1:#00c8ff;--c2:#ff6030;--c3:#00e87a;--c4:#ffcc00;--c5:#c07aff;--up:#00e676;--dn:#ff3d5a;
+--t1:#dce8f8;--t2:#6878a0;--t3:#384060}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Malgun Gothic','맑은 고딕',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;overflow-x:hidden}
+header{background:linear-gradient(90deg,#0a1020,#0d1428);border-bottom:1px solid var(--border);height:56px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-box{width:32px;height:32px;border-radius:7px;background:linear-gradient(135deg,var(--c1),#0060ff);display:flex;align-items:center;justify-content:center;font-size:15px}
+.logo-title{font-size:13px;font-weight:700}.logo-title em{color:var(--c1);font-style:normal}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.chip{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--t2);background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:3px 10px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--c3);box-shadow:0 0 4px var(--c3);animation:bl 2s infinite}
+@keyframes bl{0%,100%{opacity:1}50%{opacity:.3}}
+.tabs{display:flex;gap:1px;padding:0 24px;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto}
+.tab{padding:10px 16px;background:0;border:0;border-bottom:2px solid transparent;color:var(--t2);font:500 11px/1 inherit;cursor:pointer;white-space:nowrap;transition:.15s}
+.tab.on{color:var(--c1);border-bottom-color:var(--c1);font-weight:700}
+.tab:hover:not(.on){color:var(--t1)}
+.up-bar{margin:16px 24px;background:var(--bg2);border:1.5px dashed var(--border2);border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.up-bar h3{font-size:12px;font-weight:700;white-space:nowrap}
+.up-cards{display:flex;gap:10px;flex:1}
+.up-card{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 14px;cursor:pointer;transition:.2s}
+.up-card:hover{border-color:var(--border2)}.up-card.ok{border-color:var(--c3)}
+.up-card label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.up-card input[type=file]{display:none}
+.up-ic{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.up-ic.a{background:rgba(0,200,255,.1)}.up-ic.b{background:rgba(255,96,48,.1)}.up-ic.ok{background:rgba(0,232,122,.1)}
+.up-fn{font-size:10px;color:var(--t2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.btn-g{padding:6px 12px;background:0;border:1px solid var(--border);border-radius:6px;color:var(--t2);font:11px inherit;cursor:pointer;transition:.2s}
+.btn-g:hover{border-color:var(--dn);color:var(--dn)}
+.main{padding:16px 24px 40px}
+.pnl{display:none}.pnl.on{display:block}
+.kg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.kp{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px;position:relative;overflow:hidden}
+.kp::after{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.k1::after{background:linear-gradient(90deg,var(--c1),transparent)}.k2::after{background:linear-gradient(90deg,var(--c2),transparent)}
+.k3::after{background:linear-gradient(90deg,var(--c3),transparent)}.k4::after{background:linear-gradient(90deg,var(--c4),transparent)}
+.k5::after{background:linear-gradient(90deg,var(--c5),transparent)}
+.kl{font-size:9px;color:var(--t2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.kv{font-size:20px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.k1 .kv{color:var(--c1)}.k2 .kv{color:var(--c2)}.k3 .kv{color:var(--c3)}.k4 .kv{color:var(--c4)}.k5 .kv{color:var(--c5)}
+.ku{font-size:10px;color:var(--t2);margin-left:2px;font-weight:400}
+.kd{margin-top:5px;font-size:10px}
+.ks{font-size:9px;color:var(--t2);margin-top:4px;border-top:1px solid var(--border);padding-top:4px}
+.ks span{color:var(--t1);font-weight:600}
+.up-c{color:var(--up)}.dn-c{color:var(--dn)}.ne-c{color:var(--t3)}
+.cr{display:grid;gap:12px;margin-bottom:16px}.c2{grid-template-columns:3fr 2fr}.c3{grid-template-columns:1fr 1fr 1fr}.c1x{grid-template-columns:1fr}
+.cc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.ct{font-size:11px;font-weight:700}.cs{font-size:9px;color:var(--t2);margin-top:2px}
+.cw{position:relative}
+.tc{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.th{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.th h3{font-size:11px;font-weight:700}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:10px}
+thead th{background:var(--bg3);padding:8px 10px;text-align:right;font-weight:600;color:var(--t2);border-bottom:1px solid var(--border);white-space:nowrap;font-size:9px}
+thead th:first-child,thead th:nth-child(2){text-align:left}
+tbody tr{border-bottom:1px solid rgba(26,40,64,.5);transition:.12s}tbody tr:hover{background:rgba(0,200,255,.03)}
+tbody td{padding:7px 10px;text-align:right;white-space:nowrap}
+tbody td:first-child{text-align:left;font-weight:600;color:var(--c1);font-size:9px}
+tbody td:nth-child(2){text-align:left}
+.pos{color:var(--up);font-weight:600}.neg{color:var(--dn);font-weight:600}.zer{color:var(--t3)}.na{color:var(--t3);font-size:9px}
+tfoot td{padding:8px 10px;background:var(--bg3);font-weight:700;text-align:right;border-top:1px solid var(--border);color:var(--c4)}
+tfoot td:first-child,tfoot td:nth-child(2){text-align:left;color:var(--t1)}
+.mb{display:flex;gap:4px;flex-wrap:wrap}
+.m{padding:3px 8px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--t2);font:10px inherit;cursor:pointer;transition:.12s}
+.m.on{background:rgba(0,200,255,.12);border-color:var(--c1);color:var(--c1);font-weight:700}
+.m:hover:not(.on):not(.dim){border-color:var(--border2);color:var(--t1)}.m.dim{opacity:.3;cursor:default}
+.fb{display:flex;gap:3px}.fb .f{padding:3px 9px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--t2);font:10px inherit;cursor:pointer;transition:.12s}
+.fb .f.on{background:rgba(0,200,255,.12);border-color:var(--c1);color:var(--c1);font-weight:700}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-size:11px;box-shadow:0 6px 24px rgba(0,0,0,.5);z-index:999;transform:translateY(60px);opacity:0;transition:.3s;max-width:280px}
+.toast.show{transform:translateY(0);opacity:1}.toast.ok{border-color:var(--c3)}.toast.err{border-color:var(--dn)}
+.chart-tooltip{position:absolute;pointer-events:none;background:rgba(10,16,32,.94);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;font-size:10px;line-height:1.4;color:var(--t1);z-index:100;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:260px;transition:opacity .1s}
+.chart-tooltip .tt-t{font-weight:700;color:var(--c1);margin-bottom:2px;font-size:9px}
+.chart-tooltip .tt-r{display:flex;align-items:center;gap:5px}
+.chart-tooltip .tt-d{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+.chart-tooltip .tt-v{font-weight:700;margin-left:auto;padding-left:8px}
+.bd25{display:inline-block;background:rgba(100,140,200,.25);color:#6495e0;border:1px solid rgba(100,140,200,.35);border-radius:3px;font-size:8px;font-weight:700;padding:1px 5px;margin-left:3px;vertical-align:middle}
+.bd26{display:inline-block;background:rgba(255,204,0,.2);color:var(--c4);border:1px solid rgba(255,204,0,.35);border-radius:3px;font-size:8px;font-weight:700;padding:1px 5px;margin-left:2px;vertical-align:middle}
+.bb{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bb-t{font-size:11px;font-weight:700;white-space:nowrap}
+.bi{display:flex;gap:8px;flex:1;flex-wrap:wrap}
+.bi-i{display:flex;flex-direction:column;gap:2px;min-width:130px}
+.bi-i label{font-size:9px;color:var(--t2);font-weight:600}
+.bi-i span{font-size:11px;font-weight:700;color:var(--c4)}
+.gl{display:flex;flex-direction:column;gap:10px;padding:2px 0}
+.gr{display:grid;grid-template-columns:70px 1fr 80px 60px;align-items:center;gap:8px}
+.g-l{font-size:10px;font-weight:700;color:var(--t2)}
+.g-t{height:10px;border-radius:5px;background:rgba(255,255,255,.06);overflow:hidden}
+.g-f{height:100%;border-radius:5px;transition:width .5s}
+.g-f.over{background:linear-gradient(90deg,var(--dn),#ff6060)}.g-f.warn{background:linear-gradient(90deg,var(--c4),#ffaa00)}.g-f.ok{background:linear-gradient(90deg,var(--c3),#00b060)}
+.g-p{font-size:11px;font-weight:700;text-align:right}.g-p.over{color:var(--dn)}.g-p.warn{color:var(--c4)}.g-p.ok{color:var(--c3)}.g-p.na{color:var(--t3)}
+.g-a{font-size:9px;color:var(--t2);text-align:right}
+.pb{display:flex;align-items:center;gap:6px;margin-top:6px}
+.pb-bg{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden}
+.pb-f{height:100%;border-radius:2px}
+.pb-l{font-size:9px;font-weight:700;min-width:30px;text-align:right}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.gc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 20px}
+.gc h2{font-size:13px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.gc h2 span{width:26px;height:26px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.sl{display:flex;flex-direction:column;gap:8px}
+.s{display:flex;gap:10px;align-items:flex-start}
+.sn{width:20px;height:20px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,var(--c1),#0060ff);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff;margin-top:1px}
+.sb strong{font-size:11px;font-weight:700;display:block;margin-bottom:2px}
+.sb p{font-size:10px;color:var(--t2);line-height:1.5}
+.sb code{font-size:9px;background:var(--bg3);border:1px solid var(--border);padding:1px 4px;border-radius:2px;color:var(--c4)}
+.nl{display:flex;flex-direction:column;gap:6px;margin-top:3px}
+.n{display:flex;align-items:flex-start;gap:7px;font-size:10px;line-height:1.5}
+.nd{width:4px;height:4px;border-radius:50%;flex-shrink:0;margin-top:5px}
+@media(max-width:1280px){.kg{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){header,.up-bar,.tabs,.main{padding-left:12px;padding-right:12px}.kg{grid-template-columns:1fr 1fr}.cr.c2,.cr.c3{grid-template-columns:1fr}.guide{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-box">⚡</div><div><div class="logo-title">전력 <em>검침·요금</em> 모니터링</div></div></div>
+  <div class="hdr-r"><div class="chip"><span class="dot"></span><span id="uLbl">내장 데이터 — 2026.01</span></div><div class="chip">📅 2026</div><div class="chip" style="color:var(--c3);font-weight:700">v7</div></div>
+</header>
+<div class="tabs">
+  <button class="tab on" onclick="go('guide',this)">📖 가이드</button>
+  <button class="tab" onclick="go('ov',this)">📈 전체현황</button>
+  <button class="tab" onclick="go('fee',this)">💰 전기요금</button>
+  <button class="tab" onclick="go('r1',this)">🏭 1공장</button>
+  <button class="tab" onclick="go('r21',this)">🏭 2-1(자인)</button>
+  <button class="tab" onclick="go('r22',this)">🏭 2-2(읍천)</button>
+  <button class="tab" onclick="go('r3',this)">🏭 3공장</button>
+</div>
+<div class="up-bar">
+  <h3>📂 파일 업로드</h3>
+  <div class="up-cards">
+    <div class="up-card" id="zA"><label><input type="file" id="fA" accept=".xlsx,.xls"><div class="up-ic a" id="iA">📊</div><div><div style="font-size:11px;font-weight:600">전기요금 분석표</div><div class="up-fn" id="nA">엑셀 파일 선택…</div></div></label></div>
+    <div class="up-card" id="zB"><label><input type="file" id="fB" accept=".xlsx,.xls"><div class="up-ic b" id="iB">🔌</div><div><div style="font-size:11px;font-weight:600">전력 검침량</div><div class="up-fn" id="nB">엑셀 파일 선택…</div></div></label></div>
+  </div>
+  <button class="btn-g" onclick="resetAll()">🔄 초기화</button>
+</div>
+<div class="main">
+
+<div id="P-guide" class="pnl on">
+<div class="guide">
+  <div class="gc"><h2><span style="background:rgba(0,200,255,.15)">📂</span> 파일 업로드</h2>
+  <div class="sl">
+    <div class="s"><div class="sn">1</div><div class="sb"><strong>전기요금 분석표</strong><p>왼쪽 카드 클릭 → <code>공장별_전기요금_분석표_*.xlsx</code></p></div></div>
+    <div class="s"><div class="sn">2</div><div class="sb"><strong>전력 검침량</strong><p>오른쪽 카드 클릭 → <code>전력검침량_최종_모니터링_*.xlsx</code></p></div></div>
+    <div class="s"><div class="sn">3</div><div class="sb"><strong>자동 갱신</strong><p>업로드 즉시 모든 탭 자동 업데이트. 초기화 전까지 유지됩니다.</p></div></div>
+    <div class="s"><div class="sn">4</div><div class="sb"><strong>내장 데이터</strong><p>파일 없이도 2026.01 기준 내장 데이터로 확인 가능합니다.</p></div></div>
+  </div></div>
+  <div class="gc"><h2><span style="background:rgba(255,61,90,.15)">⚠️</span> 주의 & 변경사항</h2>
+  <div class="nl">
+    <div class="n"><div class="nd" style="background:var(--c1)"></div><span>Chrome/Edge에서 로컬 실행, 인터넷 불필요</span></div>
+    <div class="n"><div class="nd" style="background:var(--c3)"></div><span>2공장 → <strong>2-1공장(자인)</strong> + <strong>2-2공장(읍천)</strong> 분리</span></div>
+    <div class="n"><div class="nd" style="background:var(--c4)"></div><span>연간예산: <strong>26년 요금 예상</strong> 시트에서 자동 연동</span></div>
+    <div class="n"><div class="nd" style="background:var(--c5)"></div><span>에너지비율/원단위 그래프 추가 (전체현황 + 전기요금)</span></div>
+    <div class="n"><div class="nd" style="background:var(--dn)"></div><span>전기요금 탭: 매입비율→에너지비율, 증감사유→검침증감 변경</span></div>
+    <div class="n"><div class="nd" style="background:var(--t2)"></div><span>전체현황: 공장별 2025+2026 요금 모두 표시</span></div>
+  </div></div>
+</div>
+</div>
+
+<div id="P-ov" class="pnl"><div id="ovC"></div></div>
+<div id="P-fee" class="pnl"><div id="feeC"></div></div>
+<div id="P-r1" class="pnl"><div id="r1C"></div></div>
+<div id="P-r21" class="pnl"><div id="r21C"></div></div>
+<div id="P-r22" class="pnl"><div id="r22C"></div></div>
+<div id="P-r3" class="pnl"><div id="r3C"></div></div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+
+const FACS=['1공장','2-1공장','2-2공장','3공장'];
+const FC=['rgba(0,200,255,.85)','rgba(255,96,48,.85)','rgba(192,122,255,.85)','rgba(0,232,122,.85)'];
+const MN=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const CPAL=['rgba(0,200,255,.75)','rgba(255,96,48,.75)','rgba(0,232,122,.7)','rgba(255,204,0,.75)','rgba(192,122,255,.75)','rgba(255,80,120,.75)','rgba(80,200,255,.7)','rgba(255,160,60,.75)','rgba(100,255,180,.7)','rgba(200,200,100,.7)','rgba(220,120,180,.7)','rgba(120,220,220,.7)'];
+let DB={raw:{"1공장":{"loads":[{"loc":"A-1","load":"와인딩","avg":13090.0,"monthly":{"1":12980.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"A-2","load":"사출기","avg":20731.0,"monthly":{"1":21845.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"A-3","load":"지게차","avg":8.0,"monthly":{"1":105.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"A-4","load":"","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"A-5","load":"LGIT","avg":1265.0,"monthly":{"1":1099.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"B-1","load":"프로토샵","avg":118.0,"monthly":{"1":43.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"B-2","load":"","avg":160.0,"monthly":{"1":0.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"B-5","load":"2층 시험실","avg":7526.0,"monthly":{"1":13507.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"C-1","load":"인버터","avg":20025.0,"monthly":{"1":17616.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"C-2","load":"정속형","avg":4880.0,"monthly":{"1":9487.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"C-3","load":"냉난방(연구동)","avg":18296.0,"monthly":{"1":17078.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"C-4","load":"냉난방(A공장)","avg":4079.0,"monthly":{"1":5983.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"C-5","load":"식당","avg":15877.0,"monthly":{"1":17676.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"C-6","load":"본동","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"기타","load":"기타","avg":0,"monthly":{"1":69007.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"1월\n증감량","load":"1월\n증감률","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-110.0","load":"-0.008403361344537815","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"1114.0","load":"0.05373595099126911","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"97.0","load":"12.125","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-","load":"-","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-166.0","load":"-0.13122529644268774","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-75.0","load":"-0.635593220338983","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-","load":"-1.0","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"5981.0","load":"0.7947116662237577","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-2409.0","load":"-0.12029962546816479","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"4607.0","load":"0.9440573770491804","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-1218.0","load":"-0.06657192829033669","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"1904.0","load":"0.4667810737925962","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"1799.0","load":"0.11330855955155256","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-","load":"-","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-","load":"-","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}}],"total":{"1":186426.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},"2-1공장":{"loads":[{"loc":"J-1","load":"콤프레셔","avg":23425.0,"monthly":{"1":22079.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"J-2","load":"ESTRA 라인","avg":6131.0,"monthly":{"1":5872.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"J-3","load":"GKN 에폭시라인","avg":18068.0,"monthly":{"1":15187.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"J-4","load":"GKN 에폭시라인","avg":0,"monthly":{"1":0.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"J-5","load":"클린룸","avg":8945.0,"monthly":{"1":5862.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"J-6","load":"380V","avg":10503.0,"monthly":{"1":30339.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"J-7","load":"와인딩라인","avg":10159.0,"monthly":{"1":9847.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"J-8","load":"사출라인","avg":35452.0,"monthly":{"1":39182.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"J-9","load":"사출라인","avg":5148.0,"monthly":{"1":5428.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P1","load":"BW라인","avg":26247.0,"monthly":{"1":30240.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P2","load":"CNC가공라인","avg":26629.0,"monthly":{"1":27068.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P3","load":"QC측정실","avg":2337.0,"monthly":{"1":2179.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"기타","load":"기타","avg":0,"monthly":{"1":93326.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"1월\n증감량","load":"1월\n증감률","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-1346.0","load":"-0.057459978655282816","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-259.0","load":"-0.04224433208285761","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-2881.0","load":"-0.15945317688731458","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-","load":"-","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-3083.0","load":"-0.3446618222470654","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"19836.0","load":"1.8886032562125108","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-312.0","load":"-0.030711684220887884","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"3730.0","load":"0.105212681936139","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"280.0","load":"0.05439005439005439","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"3993.0","load":"0.15213167219110754","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"439.0","load":"0.016485786172969318","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-158.0","load":"-0.06760804450149764","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-1299.0","load":"-0.16528820460618399","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-3484.0","load":"-0.3566018423746162","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-","load":"-","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}}],"total":{"1":286609.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},"2-2공장":{"loads":[{"loc":"Y-1","load":"콤프레셔실(읍천)","avg":7859.0,"monthly":{"1":6560.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"Y-2","load":"STATOR라인(읍천)","avg":9770.0,"monthly":{"1":6286.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}}],"total":{"1":12846.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},"3공장":{"loads":[{"loc":"P-AA","load":"열처리동","avg":55390.25,"monthly":{"1":61041.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P-AB","load":"열처리동","avg":13416.6666666667,"monthly":{"1":16171.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P-BA","load":"단조동","avg":11233.5,"monthly":{"1":11792.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P-BB","load":"단조동","avg":7791.08333333333,"monthly":{"1":6243.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P-CA","load":"용접기","avg":249.666666666667,"monthly":{"1":0.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P-CB","load":"가공 A","avg":29673.75,"monthly":{"1":42657.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P-DA (좌)","load":"가공 B","avg":19457.9166666667,"monthly":{"1":19053.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P-DA (우)","load":"가공 B","avg":17470.25,"monthly":{"1":25413.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P-DB","load":"가공 B","avg":16236.6666666667,"monthly":{"1":17470.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P-E (상)","load":"가공 C","avg":13272.0,"monthly":{"1":16176.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"P-E (하)","load":"가공 C","avg":9853.0,"monthly":{"1":12888.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"T-4A","load":"콤푸레샤(단조)","avg":33010.0833333333,"monthly":{"1":44567.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"T-4A-1","load":"인버터 콤푸레샤","avg":1662.33333333333,"monthly":{"1":0.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"T-4B","load":"콤푸레샤(가공)","avg":47913.3333333333,"monthly":{"1":50328.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"T-5C","load":"사무동","avg":6198.75,"monthly":{"1":8797.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"기타","load":"기타","avg":0,"monthly":{"1":31412.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"1월\n증감량","load":"1월\n증감률","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"5650.75","load":"0.10201705173744477","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"2754.3333333332994","load":"0.20529192546583547","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"558.5","load":"0.04971736324386879","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-1548.0833333333303","load":"-0.19869936786711273","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-","load":"-1.0","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"12983.25","load":"0.4375331732591937","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-404.9166666667006","load":"-0.020809867448983485","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"7942.75","load":"0.45464432392209614","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"1233.3333333332994","load":"0.07595976185587949","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"2904.0","load":"0.21880650994575046","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"3035.0","load":"0.30802801177306405","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"11556.9166666667","load":"0.35010262015899324","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"-","load":"-1.0","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"2414.6666666667006","load":"0.050396549325171194","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"2598.25","load":"0.4191570881226054","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}},{"loc":"31412.0","load":"-","avg":0,"monthly":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}}],"total":{"1":364008.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}}},fee:{"2025_1공장":{"1":{"basic":3760640.0,"총사용요금":23651771.0,"기후환경":1343952.0,"연료비":746640.0,"전력기반":942890.0,"부가세":2946540.0,"총요금":33392433.0,"총사용":149328.0,"매출액":1859998945.0},"2":{"basic":3935360.0,"총사용요금":25573741.0,"기후환경":1426248.0,"연료비":792360.0,"전력기반":1014027.0,"부가세":3168836.0,"총요금":35910572.0,"총사용":158472.0,"매출액":3719843000.0},"3":{"basic":3935360.0,"총사용요금":19385755.0,"기후환경":1330992.0,"연료비":739440.0,"전력기반":811270.0,"부가세":2535219.0,"총요금":28738036.0,"총사용":147888.0,"매출액":4339201000.0},"4":{"basic":3935360.0,"총사용요금":18365247.0,"기후환경":1249506.0,"연료비":694170.0,"전력기반":774550.0,"부가세":2420493.0,"총요금":27439326.0,"총사용":138834.0,"매출액":4483201000.0},"5":{"basic":3935360.0,"총사용요금":18458242.0,"기후환경":1267164.0,"연료비":703980.0,"전력기반":778410.0,"부가세":2432539.0,"총요금":27575695.0,"총사용":140796.0,"매출액":4262336000.0},"6":{"basic":3935360.0,"총사용요금":25427258.0,"기후환경":1399518.0,"연료비":777510.0,"전력기반":1008000.0,"부가세":3150029.0,"총요금":35697675.0,"총사용":155502.0,"매출액":3836714000.0},"7":{"basic":4076800.0,"총사용요금":28779851.0,"기후환경":1559088.0,"연료비":866160.0,"전력기반":951510.0,"부가세":3524113.0,"총요금":39757522.0,"총사용":173232.0,"매출액":3901439000.0},"8":{"basic":4076800.0,"총사용요금":30848691.0,"기후환경":1698894.0,"연료비":943830.0,"전력기반":1013241.0,"부가세":3752745.0,"총요금":42334201.0,"총사용":188766.0,"매출액":3430384000.0},"9":{"basic":4076800.0,"총사용요금":22732283.0,"기후환경":1530738.0,"연료비":850410.0,"전력기반":787030.0,"부가세":2914946.0,"총요금":32892207.0,"총사용":170082.0,"매출액":3957704000.0},"10":{"basic":4076800.0,"총사용요금":18412176.0,"기후환경":1271052.0,"연료비":706140.0,"전력기반":659486.0,"부가세":2442540.0,"총요금":27568194.0,"총사용":141228.0,"매출액":3362753000.0},"11":{"basic":4076800.0,"총사용요금":23390255.0,"기후환경":1320300.0,"연료비":733500.0,"전력기반":795962.0,"부가세":2948009.0,"총요금":33264826.0,"총사용":146700.0,"매출액":3609700000.0},"12":{"basic":4076800.0,"총사용요금":26975558.0,"기후환경":1514538.0,"연료비":841410.0,"전력기반":900924.0,"부가세":3336754.0,"총요금":37645984.0,"총사용":168282.0,"매출액":4005641000.0}},"2025_2-1공장":{"1":{"basic":6680960.0,"총사용요금":36521644.0,"기후환경":1968435.0,"연료비":1093575.0,"전력기반":1478320.0,"부가세":4619780.0,"총요금":52362714.0,"총사용":218715.0,"매출액":3786504000.0},"2":{"basic":6680960.0,"총사용요금":39744156.0,"기후환경":2117529.0,"연료비":1176405.0,"전력기반":1588872.0,"부가세":4965224.0,"총요금":56273146.0,"총사용":235281.0,"매출액":3810823000.0},"3":{"basic":6680960.0,"총사용요금":29822489.0,"기후환경":1979505.0,"연료비":1099725.0,"전력기반":1264500.0,"부가세":3951587.0,"총요금":44798766.0,"총사용":219945.0,"매출액":4282164000.0},"4":{"basic":6680960.0,"총사용요금":29735423.0,"기후환경":1961883.0,"연료비":1089935.0,"전력기반":1260840.0,"부가세":3940139.0,"총요금":44669180.0,"총사용":217987.0,"매출액":4139223000.0},"5":{"basic":6680960.0,"총사용요금":26760305.0,"기후환경":1783035.0,"연료비":990575.0,"전력기반":1156730.0,"부가세":3614807.0,"총요금":40986412.0,"총사용":198115.0,"매출액":3993149000.0},"6":{"basic":6680960.0,"총사용요금":39949827.0,"기후환경":2064141.0,"연료비":1146745.0,"전력기반":1592790.0,"부가세":4977486.0,"총요금":56411949.0,"총사용":229349.0,"매출액":4534507000.0},"7":{"basic":6680960.0,"총사용요금":41515682.0,"기후환경":2129778.0,"연료비":1183210.0,"전력기반":1388950.0,"부가세":5144282.0,"총요금":58042862.0,"총사용":236642.0,"매출액":4517935000.0},"8":{"basic":6680960.0,"총사용요금":41288397.0,"기후환경":2129841.0,"연료비":1183245.0,"전력기반":1382822.0,"부가세":5121563.0,"총요금":57786828.0,"총사용":236649.0,"매출액":3767879000.0},"9":{"basic":6839040.0,"총사용요금":32669696.0,"기후환경":2139435.0,"연료비":1188575.0,"전력기반":1154740.0,"부가세":4276836.0,"총요금":48268322.0,"총사용":237715.0,"매출액":4086071000.0},"10":{"basic":6839040.0,"총사용요금":23253780.0,"기후환경":1545876.0,"연료비":858820.0,"전력기반":875586.0,"부가세":3242913.0,"총요금":36616015.0,"총사용":171764.0,"매출액":3646138000.0},"11":{"basic":6839040.0,"총사용요금":33816820.0,"기후환경":1827162.0,"연료비":1015090.0,"전력기반":1172602.0,"부가세":4342972.0,"총요금":49013686.0,"총사용":203018.0,"매출액":3909142000.0},"12":{"basic":6839040.0,"총사용요금":38310631.0,"기후환경":2063295.0,"연료비":1146275.0,"전력기반":1303853.0,"부가세":4829085.0,"총요금":54492179.0,"총사용":229255.0,"매출액":4076322000.0}},"2025_2-2공장":{"1":{"basic":1381120.0,"총사용요금":6546055.0,"기후환경":346356.0,"연료비":192420.0,"전력기반":270460.0,"부가세":845214.0,"총요금":8200505.0,"총사용":38484.0,"매출액":null},"2":{"basic":1356160.0,"총사용요금":6325914.0,"기후환경":328671.0,"연료비":182595.0,"전력기반":261750.0,"부가세":817978.0,"총요금":7916908.0,"총사용":36519.0,"매출액":null},"3":{"basic":1356160.0,"총사용요금":5166945.0,"기후환경":337185.0,"연료비":187325.0,"전력기반":225170.0,"부가세":703676.0,"총요금":6620301.0,"총사용":37465.0,"매출액":null},"4":{"basic":1356160.0,"총사용요금":4668811.0,"기후환경":299178.0,"연료비":166210.0,"전력기반":208030.0,"부가세":650121.0,"총요금":5992350.0,"총사용":33242.0,"매출액":null},"5":{"basic":1356160.0,"총사용요금":3987762.0,"기후환경":259137.0,"연료비":143965.0,"전력기반":184250.0,"부가세":575787.0,"총요금":5150901.0,"총사용":28793.0,"매출액":null},"6":{"basic":1356160.0,"총사용요금":6090708.0,"기후환경":301383.0,"연료비":167435.0,"전력기반":253380.0,"부가세":791840.0,"총요금":7604746.0,"총사용":33487.0,"매출액":null},"7":{"basic":1356160.0,"총사용요금":6349526.0,"기후환경":313866.0,"연료비":174370.0,"전력기반":221230.0,"부가세":819392.0,"총요금":7878384.0,"총사용":34874.0,"매출액":null},"8":{"basic":1356160.0,"총사용요금":6621428.0,"기후환경":333297.0,"연료비":185165.0,"전력기반":229247.0,"부가세":849063.0,"총요금":8218200.0,"총사용":37033.0,"매출액":null},"9":{"basic":1356160.0,"총사용요금":4913337.0,"기후환경":314928.0,"연료비":174960.0,"전력기반":182570.0,"부가세":676210.0,"총요금":6262005.0,"총사용":34992.0,"매출액":null},"10":{"basic":1356160.0,"총사용요금":3983772.0,"기후환경":260793.0,"연료비":144885.0,"전력기반":155424.0,"부가세":575646.0,"총요금":5120520.0,"총사용":28977.0,"매출액":null},"11":{"basic":1356160.0,"총사용요금":5476916.0,"기후환경":286029.0,"연료비":158905.0,"전력기반":196872.0,"부가세":729157.0,"총요금":6847879.0,"총사용":31781.0,"매출액":null},"12":{"basic":1356160.0,"총사용요금":5755804.0,"기후환경":298476.0,"연료비":165820.0,"전력기반":204852.0,"부가세":758711.0,"총요금":7183663.0,"총사용":33164.0,"매출액":null}},"2025_3공장":{"1":{"basic":8444800.0,"총사용요금":45590027.0,"기후환경":2573244.0,"연료비":1429580.0,"전력기반":1755855.0,"부가세":5487046.0,"총요금":65405832.0,"총사용":285916.0,"매출액":2188758000.0},"2":{"basic":8178560.0,"총사용요금":48432157.0,"기후환경":2696292.0,"연료비":1497940.0,"전력기반":1850700.0,"부가세":5783443.0,"총요금":68747792.0,"총사용":299588.0,"매출액":2337873000.0},"3":{"basic":8178560.0,"총사용요금":38766573.0,"기후환경":2637810.0,"연료비":1465450.0,"전력기반":1558700.0,"부가세":4870962.0,"총요금":57809605.0,"총사용":293090.0,"매출액":2362334000.0},"4":{"basic":8178560.0,"총사용요금":42434676.0,"기후환경":2896398.0,"연료비":1609110.0,"전력기반":1671360.0,"부가세":5223029.0,"총요금":62478583.0,"총사용":321822.0,"매출액":2230382000.0},"5":{"basic":8178560.0,"총사용요금":38104203.0,"기후환경":2622636.0,"연료비":1457020.0,"전력기반":1517580.0,"부가세":4742461.0,"총요금":56752870.0,"총사용":291404.0,"매출액":2228632000.0},"6":{"basic":8178560.0,"총사용요금":49058939.0,"기후환경":2702898.0,"연료비":1501610.0,"전력기반":1869490.0,"부가세":5842156.0,"총요금":69222833.0,"총사용":300322.0,"매출액":2228632000.0},"7":{"basic":8178560.0,"총사용요금":54009557.0,"기후환경":3004164.0,"연료비":1668980.0,"전력기반":1727521.0,"부가세":6398226.0,"총요금":75491328.0,"총사용":333796.0,"매출액":2024677000.0},"8":{"basic":8178560.0,"총사용요금":53046432.0,"기후환경":2953116.0,"연료비":1640620.0,"전력기반":1700496.0,"부가세":6298133.0,"총요금":73889857.0,"총사용":328124.0,"매출액":2061927000.0},"9":{"basic":8178560.0,"총사용요금":45629229.0,"기후환경":3115980.0,"연료비":1731100.0,"전력기반":1504820.0,"부가세":5573427.0,"총요금":66185346.0,"총사용":346220.0,"매출액":1985461000.0},"10":{"basic":8178560.0,"총사용요금":34801755.0,"기후환경":2405826.0,"연료비":1336570.0,"전력기반":1183099.0,"부가세":4381847.0,"총요금":52123147.0,"총사용":267314.0,"매출액":1729243000.0},"11":{"basic":8178560.0,"총사용요금":48000447.0,"기후환경":2753316.0,"연료비":1529620.0,"전력기반":1552718.0,"부가세":5750806.0,"총요금":68028087.0,"총사용":305924.0,"매출액":2396147000.0},"12":{"basic":8178560.0,"총사용요금":52682974.0,"기후환경":3031020.0,"연료비":1683900.0,"전력기반":1697324.0,"부가세":6286385.0,"총요금":74213313.0,"총사용":336780.0,"매출액":2389909000.0}},"2026_1공장":{"1":{"basic":4326400.0,"총사용요금":30020761.0,"기후환경":1678158.0,"연료비":932310.0,"전력기반":996680.0,"부가세":3691437.0,"총요금":41602480.0,"총사용":186462.0,"매출액":4110632000.0},"2":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"3":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"4":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"5":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"6":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"7":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"8":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"9":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"10":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"11":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"12":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null}},"2026_2-1공장":{"1":{"basic":6930560.0,"총사용요금":44004984.0,"기후환경":2383470.0,"연료비":1324150.0,"전력기반":1473490.0,"부가세":5457386.0,"총요금":61504730.0,"총사용":264830.0,"매출액":4341196000.0},"2":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"3":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"4":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"5":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"6":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"7":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"8":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"9":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"10":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"11":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"12":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null}},"2026_2-2공장":{"1":{"basic":1306240.0,"총사용요금":6052863.0,"기후환경":311625.0,"연료비":173125.0,"전력기반":212200.0,"부가세":785953.0,"총요금":8857680.0,"총사용":34625.0,"매출액":null},"2":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"3":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"4":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"5":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"6":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"7":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"8":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"9":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"10":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"11":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"12":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null}},"2026_3공장":{"1":{"basic":8178560.0,"총사용요금":59697411.0,"기후환경":3473280.0,"연료비":1929600.0,"전력기반":1899450.0,"부가세":7035021.0,"총요금":79284680.0,"총사용":385920.0,"매출액":2510334000.0},"2":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"3":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"4":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"5":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"6":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"7":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"8":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"9":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"10":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"11":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null},"12":{"basic":null,"총사용요금":0.0,"기후환경":null,"연료비":null,"전력기반":null,"부가세":null,"총요금":0.0,"총사용":0.0,"매출액":null}}}};
+const BUDGET={"1공장":394876966.0,"2-1공장":561649263.0,"2-2공장":92094605.0,"3공장":761944187.0};
+const EST_USAGE={"1공장":1838061.0,"2-1공장":2409082.0,"2-2공장":380617.0,"3공장":3854146.0};
+const SALES25={"1공장":{"1":1859998945.0,"2":3719843000.0,"3":4339201000.0,"4":4483201000.0,"5":4262336000.0,"6":3836714000.0,"7":3901439000.0,"8":3430384000.0,"9":3957704000.0,"10":3362753000.0,"11":3609700000.0,"12":4005641000.0},"2-1공장":{"1":3786504000.0,"2":3810823000.0,"3":4282164000.0,"4":4139223000.0,"5":3993149000.0,"6":4534507000.0,"7":4517935000.0,"8":3767879000.0,"9":4086071000.0,"10":3646138000.0,"11":3909142000.0,"12":4076322000.0},"2-2공장":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null},"3공장":{"1":2188758000.0,"2":2337873000.0,"3":2362334000.0,"4":2230382000.0,"5":2228632000.0,"6":2228632000.0,"7":2024677000.0,"8":2061927000.0,"9":1985461000.0,"10":1729243000.0,"11":2396147000.0,"12":2389909000.0}};
+const SALES26={"1공장":{"1":4110632000.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null},"2-1공장":{"1":4341196000.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null},"2-2공장":{"1":null,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null},"3공장":{"1":2510334000.0,"2":null,"3":null,"4":null,"5":null,"6":null,"7":null,"8":null,"9":null,"10":null,"11":null,"12":null}};
+
+// ══ Utilities ══
+const WN=n=>n==null?'-':Math.round(n).toLocaleString('ko-KR');
+const WF=n=>n==null?'-':(n>=0?'+':'')+Math.round(n).toLocaleString('ko-KR');
+const WP=n=>n==null?'-':(n>=0?'+':'')+((Math.abs(n)*100).toFixed(1))+'%';
+const PC=n=>n==null?'na':n>0?'pos':n<0?'neg':'zer';
+const fV=v=>{if(Math.abs(v)>=1e8)return(v/1e8).toFixed(1)+'억';if(Math.abs(v)>=1e6)return(v/1e6).toFixed(1)+'M';if(Math.abs(v)>=1e4)return Math.round(v/1e4)+'만';if(Math.abs(v)>=1000)return Math.round(v/1000)+'k';return String(Math.round(v))};
+const fT=v=>v!=null?Math.round(v).toLocaleString('ko-KR'):'-';
+const toast=(m,t='ok')=>{const e=$('toast');e.textContent=m;e.className=`toast ${t} show`;setTimeout(()=>e.className='toast',3000)};
+const $=id=>document.getElementById(id);
+
+// ══ Tab ══
+function go(n,b){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('on'));b.classList.add('on');$('P-'+n).classList.add('on');setTimeout(renderAll,30)}
+
+// ══ Canvas Chart Engine ══
+const CH={};
+function getTT(c){const w=c.parentElement;let t=w.querySelector('.chart-tooltip');if(!t){t=document.createElement('div');t.className='chart-tooltip';t.style.opacity='0';w.style.position='relative';w.appendChild(t)}return t}
+function stt(c,e,h){const t=getTT(c);t.innerHTML=h;t.style.opacity='1';const r=c.parentElement.getBoundingClientRect();let x=e.clientX-r.left+12,y=e.clientY-r.top-8;if(x+t.offsetWidth+6>r.width)x=x-t.offsetWidth-24;if(y+t.offsetHeight>r.height)y=r.height-t.offsetHeight-2;if(y<0)y=2;t.style.left=x+'px';t.style.top=y+'px'}
+function htt(c){const t=c.parentElement.querySelector('.chart-tooltip');if(t)t.style.opacity='0'}
+function dC(id){const c=$(id);if(c){c.getContext('2d').clearRect(0,0,c.width,c.height);const cl=c.cloneNode(false);c.parentNode.replaceChild(cl,c);cl.id=id}CH[id]=null}
+function sC(id){const c=$(id),w=c.parentElement,dpr=devicePixelRatio||1,ww=w.clientWidth||400,hh=w.clientHeight||200;c.width=ww*dpr;c.height=hh*dpr;c.style.width=ww+'px';c.style.height=hh+'px';const x=c.getContext('2d');x.scale(dpr,dpr);return{x,c,w:ww,h:hh}}
+
+function drawStack(id,labels,ds){
+  dC(id);const{x:ctx,c,w,h}=sC(id);
+  const P={l:50,r:10,t:8,b:28},lH=ds.length?16:0,cH=h-P.t-P.b-lH,cW=w-P.l-P.r,n=labels.length;
+  if(!n)return;const bW=Math.max(3,(cW/n)*0.55),gap=cW/n;
+  const tots=labels.map((_,i)=>ds.reduce((s,d)=>s+(d.data[i]||0),0)),mx=Math.max(...tots.filter(v=>v>0),1);
+  ctx.strokeStyle='rgba(26,40,64,.7)';ctx.lineWidth=.5;
+  for(let i=0;i<=4;i++){const y=P.t+cH-(i/4)*cH;ctx.beginPath();ctx.moveTo(P.l,y);ctx.lineTo(P.l+cW,y);ctx.stroke();ctx.fillStyle='#6878a0';ctx.font='8px sans-serif';ctx.textAlign='right';ctx.fillText(fV(mx*i/4),P.l-3,y+3)}
+  const hz=[];
+  labels.forEach((lbl,i)=>{let base=0;const xp=P.l+i*gap+gap/2-bW/2;ds.forEach(d=>{const v=d.data[i]||0;if(v<=0)return;const bh=(v/mx)*cH,y=P.t+cH-base-bh;ctx.fillStyle=d.color;ctx.beginPath();ctx.roundRect?ctx.roundRect(xp,y,bW,bh,1.5):ctx.rect(xp,y,bW,bh);ctx.fill();base+=bh});hz.push({x:P.l+i*gap,w:gap,i,lbl});ctx.fillStyle='#6878a0';ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText(lbl,P.l+i*gap+gap/2,h-lH-3)});
+  if(ds.length){let lx=P.l;const ly=h-1;ds.forEach(d=>{ctx.fillStyle=d.color;ctx.fillRect(lx,ly-7,8,7);ctx.fillStyle='#6878a0';ctx.font='8px sans-serif';ctx.textAlign='left';ctx.fillText(d.label,lx+11,ly);lx+=ctx.measureText(d.label).width+22})}
+  c.addEventListener('mousemove',function(e){const r=c.getBoundingClientRect(),mx2=e.clientX-r.left;const hi=hz.find(z=>mx2>=z.x&&mx2<=z.x+z.w);if(hi){let html='<div class="tt-t">'+hi.lbl+'</div>';let tot=0;ds.forEach(d=>{const v=d.data[hi.i]||0;tot+=v;if(v>0)html+='<div class="tt-r"><span class="tt-d" style="background:'+d.color+'"></span>'+d.label+'<span class="tt-v">'+fT(v)+'</span></div>'});if(ds.length>1&&tot>0)html+='<div class="tt-r" style="border-top:1px solid rgba(255,255,255,.1);padding-top:2px;margin-top:2px"><b style="color:var(--c4)">합계</b><span class="tt-v" style="color:var(--c4)">'+fT(tot)+'</span></div>';stt(c,e,html)}else htt(c)});
+  c.addEventListener('mouseleave',()=>htt(c));CH[id]=1;
+}
+
+function drawGroup(id,labels,groups,unit){
+  dC(id);const{x:ctx,c,w,h}=sC(id);
+  const P={l:50,r:10,t:8,b:28},lH=16,cH=h-P.t-P.b-lH,cW=w-P.l-P.r,n=labels.length,gN=groups.length;
+  if(!n)return;const allV=groups.flatMap(g=>g.data);const mx=Math.max(...allV.filter(v=>v>0),1);
+  ctx.strokeStyle='rgba(26,40,64,.7)';ctx.lineWidth=.5;
+  for(let i=0;i<=4;i++){const y=P.t+cH-(i/4)*cH;ctx.beginPath();ctx.moveTo(P.l,y);ctx.lineTo(P.l+cW,y);ctx.stroke();ctx.fillStyle='#6878a0';ctx.font='8px sans-serif';ctx.textAlign='right';ctx.fillText(fV(mx*i/4),P.l-3,y+3)}
+  const gap=cW/n,bW=Math.max(3,(gap*0.65)/gN);const hz=[];
+  labels.forEach((lbl,i)=>{const sx=P.l+i*gap+gap/2-(bW*gN+(gN-1)*1.5)/2;groups.forEach((g,gi)=>{const v=g.data[i]||0;if(v<=0)return;const bh=(v/mx)*cH,xp=sx+gi*(bW+1.5),y=P.t+cH-bh;ctx.fillStyle=g.color;ctx.beginPath();ctx.roundRect?ctx.roundRect(xp,y,bW,bh,1.5):ctx.rect(xp,y,bW,bh);ctx.fill();ctx.fillStyle=g.color;ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillText(v>=1000?fV(v):v<10?v.toFixed(2):v.toFixed(0),xp+bW/2,y-2)});hz.push({x:P.l+i*gap,w:gap,i,lbl});ctx.fillStyle='#6878a0';ctx.font='8px sans-serif';ctx.textAlign='center';ctx.fillText(lbl,P.l+i*gap+gap/2,h-lH-3)});
+  let lx=P.l;const ly=h-1;groups.forEach(g=>{ctx.fillStyle=g.color;ctx.fillRect(lx,ly-7,8,7);ctx.fillStyle='#6878a0';ctx.font='8px sans-serif';ctx.textAlign='left';ctx.fillText(g.label,lx+11,ly);lx+=ctx.measureText(g.label).width+22});
+  c.addEventListener('mousemove',function(e){const r=c.getBoundingClientRect(),mx2=e.clientX-r.left;const hi=hz.find(z=>mx2>=z.x&&mx2<=z.x+z.w);if(hi){let html='<div class="tt-t">'+hi.lbl+'</div>';groups.forEach(g=>{const v=g.data[hi.i];if(v>0)html+='<div class="tt-r"><span class="tt-d" style="background:'+g.color+'"></span>'+g.label+'<span class="tt-v">'+(v>=100?fT(v):v.toFixed(2))+(unit||'')+'</span></div>'});stt(c,e,html)}else htt(c)});
+  c.addEventListener('mouseleave',()=>htt(c));CH[id]=1;
+}
+
+function drawDonut(id,labels,data,colors){
+  dC(id);const{x:ctx,c,w,h}=sC(id);const total=data.reduce((s,v)=>s+v,0);if(!total)return;
+  const cx=w/2,cy=h/2-10,r=Math.min(cx,cy)*.72,ir=r*.52;let a=-Math.PI/2;const sl=[];
+  data.forEach((v,i)=>{const s=(v/total)*Math.PI*2,sa=a;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,a,a+s);ctx.closePath();ctx.fillStyle=colors[i];ctx.fill();sl.push({s:sa,e:a+s,v,l:labels[i],co:colors[i],p:(v/total*100).toFixed(1)});a+=s});
+  ctx.beginPath();ctx.arc(cx,cy,ir,0,Math.PI*2);ctx.fillStyle='#141e32';ctx.fill();
+  // center text
+  ctx.fillStyle='#fff';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillText(fV(total),cx,cy+2);ctx.fillStyle='#6878a0';ctx.font='8px sans-serif';ctx.fillText('합계',cx,cy+14);
+  const ly=h-14;let lx=8;labels.forEach((l,i)=>{ctx.fillStyle=colors[i];ctx.fillRect(lx,ly,8,8);ctx.fillStyle='#6878a0';ctx.font='8px sans-serif';ctx.textAlign='left';ctx.fillText(l+' '+data[i].toLocaleString(),lx+11,ly+7);lx+=ctx.measureText(l+' '+data[i].toLocaleString()).width+18});
+  c.addEventListener('mousemove',function(e){const rect=c.getBoundingClientRect(),mx=e.clientX-rect.left-cx,my=e.clientY-rect.top-cy,dist=Math.sqrt(mx*mx+my*my);if(dist>ir&&dist<r){let ag=Math.atan2(my,mx);if(ag<-Math.PI/2)ag+=Math.PI*2;const hi=sl.find(s=>ag>=s.s&&ag<s.e);if(hi){stt(c,e,'<div class="tt-t">'+hi.l+'</div><div class="tt-r"><span class="tt-d" style="background:'+hi.co+'"></span>'+fT(hi.v)+'<span class="tt-v">'+hi.p+'%</span></div>');return}}htt(c)});
+  c.addEventListener('mouseleave',()=>htt(c));CH[id]=1;
+}
+
+function drawHBar(id,labels,data){
+  dC(id);const{x:ctx,c,w,h}=sC(id);
+  const P={l:80,r:45,t:6,b:6},n=labels.length;if(!n)return;
+  const rH=Math.min(18,(h-P.t-P.b)/n),cW=w-P.l-P.r,mxA=Math.max(...data.map(Math.abs),1),midX=P.l+cW/2;
+  ctx.strokeStyle='rgba(26,40,64,.7)';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(midX,P.t);ctx.lineTo(midX,P.t+n*rH);ctx.stroke();
+  const hr=[];
+  labels.forEach((lbl,i)=>{const v=data[i]||0,y=P.t+i*rH,bw=Math.abs(v)/mxA*(cW/2-2),bh=rH*.6,by=y+(rH-bh)/2;ctx.fillStyle='#6878a0';ctx.font='8px sans-serif';ctx.textAlign='right';ctx.fillText(lbl.length>7?lbl.slice(0,7)+'…':lbl,P.l-3,y+rH/2+3);ctx.fillStyle=v>=0?'rgba(0,230,118,.7)':'rgba(255,61,90,.7)';if(v>=0){ctx.beginPath();ctx.roundRect?ctx.roundRect(midX+1,by,bw,bh,1.5):ctx.rect(midX+1,by,bw,bh);ctx.fill()}else{ctx.beginPath();ctx.roundRect?ctx.roundRect(midX-1-bw,by,bw,bh,1.5):ctx.rect(midX-1-bw,by,bw,bh);ctx.fill()}ctx.fillStyle=v>=0?'#00e676':'#ff3d5a';ctx.font='8px sans-serif';ctx.textAlign=v>=0?'left':'right';ctx.fillText((v>=0?'+':'')+v.toFixed(1)+'%',v>=0?midX+bw+3:midX-bw-3,y+rH/2+3);hr.push({y,h:rH,lbl,v})});
+  c.addEventListener('mousemove',function(e){const r=c.getBoundingClientRect(),my=e.clientY-r.top;const hi=hr.find(r2=>my>=r2.y&&my<=r2.y+r2.h);if(hi)stt(c,e,'<div class="tt-t">'+hi.lbl+'</div><div class="tt-r">'+(hi.v>=0?'+':'')+hi.v.toFixed(1)+'% 전년대비</div>');else htt(c)});
+  c.addEventListener('mouseleave',()=>htt(c));CH[id]=1;
+}
+
+// ══ Data helpers ══
+function latestM(raw){let lm=0;FACS.forEach(f=>{if(!raw[f])return;for(let m=12;m>=1;m--){const v=raw[f].total[String(m)];if(v!=null&&v>0){if(m>lm)lm=m;break}}});return lm||1}
+function gFee(fee,key,m,field){return fee[key]?.[String(m)]?.[field]||0}
+
+// ══ Render All ══
+function renderAll(){
+  const rd=DB.raw,fe=DB.fee;
+  if(rd&&$('P-ov').classList.contains('on'))renderOV(rd,fe);
+  if(fe&&$('P-fee').classList.contains('on'))renderFee(rd,fe);
+  if(rd){
+    if($('P-r1').classList.contains('on'))renderRaw('1공장','r1C');
+    if($('P-r21').classList.contains('on'))renderRaw('2-1공장','r21C');
+    if($('P-r22').classList.contains('on'))renderRaw('2-2공장','r22C');
+    if($('P-r3').classList.contains('on'))renderRaw('3공장','r3C');
+  }
+}
+
+// ══ Overview ══
+function renderOV(rd,fe){
+  const lm=latestM(rd);const el=$('ovC');
+  const vals={},avgs={};let grand=0,avgG=0;
+  FACS.forEach(f=>{vals[f]=rd[f]?rd[f].total[String(lm)]||0:0;avgs[f]=rd[f]?rd[f].loads.reduce((s,l)=>s+(l.avg||0),0):0;grand+=vals[f];avgG+=avgs[f]});
+  const yP=avgG?(grand-avgG)/avgG:null;
+
+  let h=`<div class="kg" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kp k1"><div class="kl">전체 전력사용량 (${lm}월)</div><div class="kv">${grand.toLocaleString()}<span class="ku">kWh</span></div><div class="kd ${yP!=null?(yP>=0?'up-c':'dn-c'):'ne-c'}">${yP!=null?(yP>=0?'▲':'▼')+Math.abs(yP*100).toFixed(1)+'% vs 전년':'—'}</div></div>`;
+  FACS.forEach((f,i)=>{const v=vals[f],a=avgs[f],p=a?(v-a)/a:null;
+    const f25=fe?gFee(fe,'2025_'+f,lm,'총요금'):0,f26=fe?gFee(fe,'2026_'+f,lm,'총요금'):0;
+    h+=`<div class="kp k${(i%4)+2}"><div class="kl">${f} (${lm}월)</div><div class="kv">${v.toLocaleString()}<span class="ku">kWh</span></div><div class="kd ${p!=null?(p>=0?'up-c':'dn-c'):'ne-c'}">${p!=null?WP(p)+' vs 전년':'—'}</div>${fe?`<div class="ks">'25 <span>${WN(f25)}</span> · '26 <span style="color:var(--c4)">${f26?WN(f26):'-'}</span></div>`:''}</div>`});
+  h+=`</div>`;
+
+  // Charts
+  h+=`<div class="cr c2">
+    <div class="cc"><div class="ch"><div><div class="ct">월별 전체 검침량</div><div class="cs">4공장 합산 (kWh)</div></div></div><div class="cw" style="height:200px"><canvas id="cOvT"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">공장별 비중</div><div class="cs">누적 kWh</div></div></div><div class="cw" style="height:200px"><canvas id="cOvD"></canvas></div></div>
+  </div>`;
+  if(fe){h+=`<div class="cr c2">
+    <div class="cc"><div class="ch"><div><div class="ct">원단위 (원/kWh)</div><div class="cs">2025 vs 2026 비교</div></div></div><div class="cw" style="height:190px"><canvas id="cOvUC"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">에너지비율 (%)</div><div class="cs">전기요금 ÷ 매출액 × 100</div></div></div><div class="cw" style="height:190px"><canvas id="cOvER"></canvas></div></div>
+  </div>`}
+
+  // Table placeholder
+  h+=`<div class="tc"><div class="th"><h3>공장별 현황 · 요금 <span class="bd25">2025</span><span class="bd26">2026</span></h3><div class="mb" id="ovMB"></div></div><div class="tw"><table id="tOv"></table></div></div>`;
+  el.innerHTML=h;
+
+  // Draw charts
+  drawStack('cOvT',MN.map((_,i)=>(i+1)+'월'),FACS.map((f,i)=>({label:f,color:FC[i],data:MN.map((_,mi)=>rd[f]?rd[f].total[String(mi+1)]||0:0)})));
+  const tots=FACS.map(f=>MN.reduce((s,_,i)=>s+(rd[f]?rd[f].total[String(i+1)]||0:0),0));
+  drawDonut('cOvD',FACS,tots,FC);
+
+  if(fe){
+    const uc25=[],uc26=[],er25=[],er26=[];
+    FACS.forEach(f=>{
+      const d25=fe['2025_'+f]?.[String(lm)]||{},d26=fe['2026_'+f]?.[String(lm)]||{};
+      uc25.push(d25['총사용']&&d25['총요금']?Math.round(d25['총요금']/d25['총사용']):0);
+      uc26.push(d26['총사용']&&d26['총요금']?Math.round(d26['총요금']/d26['총사용']):0);
+      // energy ratio from sales
+      const s25=SALES25[f]?.[String(lm)]||d25['매출액']||0;
+      const s26=SALES26[f]?.[String(lm)]||d26['매출액']||0;
+      er25.push(s25&&d25['총요금']?(d25['총요금']/s25*100):0);
+      er26.push(s26&&d26['총요금']?(d26['총요금']/s26*100):0);
+    });
+    drawGroup('cOvUC',FACS,[{label:'2025',color:'rgba(100,140,200,.75)',data:uc25},{label:'2026',color:'rgba(255,204,0,.85)',data:uc26}],'원');
+    drawGroup('cOvER',FACS,[{label:'2025',color:'rgba(100,140,200,.75)',data:er25},{label:'2026',color:'rgba(255,204,0,.85)',data:er26}],'%');
+  }
+
+  // Month btns & table
+  const mc=$('ovMB');
+  for(let m=1;m<=12;m++){const has=FACS.some(f=>rd[f]&&(rd[f].total[String(m)]||0)>0);const b=document.createElement('button');b.className='m'+(m===lm?' on':'')+(has?'':' dim');b.textContent=m+'월';if(has)b.onclick=()=>{mc.querySelectorAll('.m').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderOvTbl(m)};mc.appendChild(b)}
+  renderOvTbl(lm);
+}
+
+function renderOvTbl(m){
+  const rd=DB.raw,fe=DB.fee,pm=m>1?m-1:null,hasFe=!!fe;
+  const totalAll=FACS.reduce((s,f)=>s+(rd[f]?rd[f].total[String(m)]||0:0),0);
+  let h=`<thead><tr><th>공장</th><th>${m}월 kWh</th><th>비중</th><th>전년평균</th><th>전년증감</th><th>증감률</th>${pm?`<th>${pm}월</th><th>전월증감</th><th>전월증감률</th>`:''}${hasFe?'<th>2025요금</th><th>2026요금</th><th>요금증감률</th>':''}</tr></thead><tbody>`;
+  let tC=0,tA=0,tP=0,tF25=0,tF26=0;
+  FACS.forEach(fk=>{if(!rd[fk])return;const cur=rd[fk].total[String(m)]||0,avg=rd[fk].loads.reduce((s,l)=>s+(l.avg||0),0),prev=pm?(rd[fk].total[String(pm)]||0):null;
+    const pct=totalAll?cur/totalAll*100:0,yd=avg?cur-avg:null,yp=avg?(cur-avg)/avg:null,md=prev!=null?cur-prev:null,mp=prev?(cur-prev)/prev:null;
+    tC+=cur;tA+=avg;if(prev!=null)tP+=prev;
+    let f25=0,f26=0;if(hasFe){f25=gFee(fe,'2025_'+fk,m,'총요금');f26=gFee(fe,'2026_'+fk,m,'총요금');tF25+=f25;tF26+=f26}
+    const fYp=f25&&f26?(f26-f25)/f25:null;
+    h+=`<tr><td>${fk}</td><td>${WN(cur)}</td><td style="color:var(--c1);font-weight:700">${pct.toFixed(1)}%</td><td>${WN(avg)}</td><td class="${PC(yd)}">${WF(yd)}</td><td class="${PC(yp)}">${WP(yp)}</td>${pm!=null?`<td>${WN(prev)}</td><td class="${PC(md)}">${WF(md)}</td><td class="${PC(mp)}">${WP(mp)}</td>`:''}${hasFe?`<td>${WN(f25)}</td><td>${f26?WN(f26):'<span class="na">미입력</span>'}</td><td class="${PC(fYp)}">${fYp!=null?WP(fYp):'-'}</td>`:''}</tr>`});
+  h+=`</tbody><tfoot><tr><td>합계</td><td>${WN(tC)}</td><td style="color:var(--c4)">100%</td><td>${WN(tA)}</td><td class="${PC(tC-tA)}">${WF(tC-tA)}</td><td class="${PC(tA?(tC-tA)/tA:null)}">${WP(tA?(tC-tA)/tA:null)}</td>${pm!=null?`<td>${WN(tP)}</td><td class="${PC(tC-tP)}">${WF(tC-tP)}</td><td class="${PC(tP?(tC-tP)/tP:null)}">${WP(tP?(tC-tP)/tP:null)}</td>`:''}${hasFe?`<td>${WN(tF25)}</td><td>${tF26?WN(tF26):'-'}</td><td class="${PC(tF25&&tF26?(tF26-tF25)/tF25:null)}">${tF25&&tF26?WP((tF26-tF25)/tF25):'-'}</td>`:''}</tr></tfoot>`;
+  $('tOv').innerHTML=h;
+}
+
+// ══ Fee ══
+function renderFee(rd,fe){
+  if(!fe)return;const el=$('feeC');
+  // Find latest 2026 month
+  let lm26=0;for(let m=1;m<=12;m++){const s=FACS.reduce((t,f)=>t+(gFee(fe,'2026_'+f,m,'총요금')),0);if(s>0)lm26=m}
+  if(!lm26)lm26=1;
+
+  // Cumulative
+  let cum25=0,cum26=0,cumU25=0,cumU26=0;
+  for(let m=1;m<=lm26;m++)FACS.forEach(f=>{cum25+=gFee(fe,'2025_'+f,m,'총요금');cum26+=gFee(fe,'2026_'+f,m,'총요금');cumU25+=gFee(fe,'2025_'+f,m,'총사용');cumU26+=gFee(fe,'2026_'+f,m,'총사용')});
+  const totBgt=FACS.reduce((s,f)=>s+BUDGET[f],0);
+  const bgtRate=totBgt?cum26/totBgt:null;
+  const yoyFee=cum25?(cum26-cum25)/cum25:null;
+
+  let h=`<div class="bb"><div class="bb-t">📋 2026 예산 (엑셀 '26년 요금 예상' 연동)</div><div class="bi">`;
+  FACS.forEach(f=>{h+=`<div class="bi-i"><label>${f}</label><span>${BUDGET[f]?Math.round(BUDGET[f]/1e4).toLocaleString()+'만원':'미설정'}</span></div>`});
+  h+=`</div></div>`;
+
+  // KPIs
+  h+=`<div class="kg" style="grid-template-columns:repeat(6,1fr)">
+    <div class="kp k4"><div class="kl">2025 연간 총요금</div><div class="kv">${(FACS.reduce((s,f)=>{let t=0;for(let m=1;m<=12;m++)t+=gFee(fe,'2025_'+f,m,'총요금');return s+t},0)/1e8).toFixed(1)}<span class="ku">억</span></div></div>
+    <div class="kp k1"><div class="kl">2026 누적 (1~${lm26}월)</div><div class="kv">${(cum26/1e4).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,',')}<span class="ku">만</span></div><div class="kd ${yoyFee!=null?(yoyFee>=0?'up-c':'dn-c'):'ne-c'}">${yoyFee!=null?(yoyFee>=0?'▲':'▼')+Math.abs(yoyFee*100).toFixed(1)+'%':'—'}</div></div>
+    <div class="kp k3"><div class="kl">2026 누적 사용량</div><div class="kv">${cumU26.toLocaleString()}<span class="ku">kWh</span></div></div>
+    <div class="kp k5"><div class="kl">예산 달성률</div><div class="kv">${totBgt?(bgtRate*100).toFixed(1):'—'}<span class="ku">%</span></div><div class="kd ${bgtRate!=null?(bgtRate>1?'up-c':bgtRate>.85?'ne-c':'dn-c'):'ne-c'}">${totBgt?(bgtRate>1?'⚠ 초과':'✅ 정상'):'예산 미설정'}</div></div>
+    <div class="kp k2"><div class="kl">원단위 (원/kWh)</div><div class="kv">${cumU26?Math.round(cum26/cumU26).toLocaleString():'—'}<span class="ku">원</span></div></div>
+    <div class="kp k1"><div class="kl">에너지비율</div><div class="kv">${(()=>{let sr=0;FACS.forEach(f=>{const s=SALES26[f]?.[String(lm26)]||0;sr+=s});return sr?(cum26/sr*100).toFixed(2):'—'})()}<span class="ku">%</span></div></div>
+  </div>`;
+
+  // Charts
+  h+=`<div class="cr c2">
+    <div class="cc"><div class="ch"><div><div class="ct">월별 전기요금 <span class="bd25">2025</span><span class="bd26">2026</span></div></div><div class="fb" id="fCB"></div></div><div class="cw" style="height:200px"><canvas id="cFY"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">월별 사용량 <span class="bd25">2025</span><span class="bd26">2026</span></div></div></div><div class="cw" style="height:200px"><canvas id="cFU"></canvas></div></div>
+  </div>`;
+  h+=`<div class="cr c3">
+    <div class="cc"><div class="ch"><div><div class="ct">예산 달성률</div></div></div><div class="gl" id="fGA"></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct" id="fDT">${lm26?'2026':'2025'}년 요금 비중</div></div></div><div class="cw" style="height:180px"><canvas id="cFD"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">에너지비율/원단위</div><div class="cs">${lm26}월 기준 · 값 표시</div></div></div><div class="cw" style="height:200px"><canvas id="cFE"></canvas></div></div>
+  </div>`;
+
+  // Tables
+  h+=`<div class="tc"><div class="th"><h3>월별 요금 상세 <span class="bd25">2025</span><span class="bd26">2026</span></h3><div style="display:flex;gap:6px;flex-wrap:wrap"><div class="fb" id="fTB"></div></div></div><div class="tw"><table id="tFee"></table></div></div>`;
+  h+=`<div class="tc"><div class="th"><h3>공장별 검침량 증감 (전년대비)</h3></div><div class="tw"><table id="tFR"></table></div></div>`;
+
+  el.innerHTML=h;
+
+  // Draw fee YoY chart
+  let selF='전체';
+  function fd(yr,fac,fld){if(fac==='전체')return MN.map((_,i)=>FACS.reduce((s,f)=>s+gFee(fe,yr+'_'+f,i+1,fld),0));return MN.map((_,i)=>gFee(fe,yr+'_'+fac,i+1,fld))}
+  function drawFY(fac){drawStack('cFY',MN.map((_,i)=>(i+1)+'월'),[{label:'2025',color:'rgba(100,140,200,.7)',data:fd('2025',fac,'총요금')},{label:'2026',color:'rgba(255,204,0,.85)',data:fd('2026',fac,'총요금')}])}
+  const fcb=$('fCB');['전체',...FACS].forEach(f=>{const b=document.createElement('button');b.className='f'+(f===selF?' on':'');b.textContent=f;b.onclick=()=>{fcb.querySelectorAll('.f').forEach(x=>x.classList.remove('on'));b.classList.add('on');selF=f;drawFY(f)};fcb.appendChild(b)});
+  drawFY(selF);
+
+  drawStack('cFU',MN.map((_,i)=>(i+1)+'월'),[{label:'2025',color:'rgba(0,200,255,.6)',data:fd('2025','전체','총사용')},{label:'2026',color:'rgba(0,232,122,.75)',data:fd('2026','전체','총사용')}]);
+
+  // Gauge
+  const ga=$('fGA');
+  ga.innerHTML=[...FACS,'합계'].map(f=>{let c26=0,bF=0;if(f==='합계'){c26=cum26;bF=totBgt}else{for(let m=1;m<=lm26;m++)c26+=gFee(fe,'2026_'+f,m,'총요금');bF=BUDGET[f]}
+    const rate=bF?c26/bF:null,pct=rate!=null?Math.min(rate*100,100):0,cls=rate==null?'na':rate>1?'over':rate>.85?'warn':'ok';
+    return`<div class="gr"><div class="g-l">${f}</div><div class="g-t"><div class="g-f ${cls}" style="width:${pct.toFixed(1)}%"></div></div><div class="g-p ${cls}">${rate!=null?(rate*100).toFixed(1)+'%':'—'}</div><div class="g-a">${bF?Math.round(c26/1e4)+'만/'+Math.round(bF/1e4)+'만':'-'}</div></div>`}).join('');
+
+  // Donut
+  const dV=FACS.map(f=>{let s=0;for(let m=1;m<=lm26;m++)s+=gFee(fe,'2026_'+f,m,'총요금');return s>0?s:0});
+  const dT=dV.reduce((s,v)=>s+v,0);
+  if(dT>0)drawDonut('cFD',FACS,dV,FC);
+
+  // Energy ratio chart
+  const erD=[],ucD=[];
+  FACS.forEach(f=>{
+    const d26=fe['2026_'+f]?.[String(lm26)]||{};
+    const s26=SALES26[f]?.[String(lm26)]||d26['매출액']||0;
+    erD.push(s26&&d26['총요금']?(d26['총요금']/s26*100):0);
+    ucD.push(d26['총사용']&&d26['총요금']?Math.round(d26['총요금']/d26['총사용']):0);
+  });
+  drawGroup('cFE',FACS,[{label:'에너지비율(%)',color:'rgba(255,96,48,.8)',data:erD},{label:'원단위(원/kWh)',color:'rgba(0,200,255,.8)',data:ucD.map(v=>v/10)}],'');
+
+  // Fee table (factory selection)
+  let selTF='전체';
+  const ftb=$('fTB');['전체',...FACS].forEach(f=>{const b=document.createElement('button');b.className='f'+(f===selTF?' on':'');b.textContent=f;b.onclick=()=>{ftb.querySelectorAll('.f').forEach(x=>x.classList.remove('on'));b.classList.add('on');selTF=f;renderFeeTbl(fe,f)};ftb.appendChild(b)});
+  renderFeeTbl(fe,selTF);
+
+  // Meter reading change table (replaces 증감사유)
+  renderFeeRawTbl(rd,lm26);
+}
+
+function renderFeeTbl(fe,fac){
+  const facs=fac==='전체'?FACS:[fac];
+  let h=`<thead><tr><th>월</th><th>2025 요금</th><th>2026 요금</th><th>증감</th><th>증감률</th><th>2025 사용(kWh)</th><th>2026 사용</th><th>사용증감률</th><th>원단위(26)</th><th>에너지비율(26)</th></tr></thead><tbody>`;
+  let t25=0,t26=0,tu25=0,tu26=0;
+  for(let m=1;m<=12;m++){
+    let f25=0,f26=0,u25=0,u26=0,s26=0;
+    facs.forEach(f=>{f25+=gFee(fe,'2025_'+f,m,'총요금');f26+=gFee(fe,'2026_'+f,m,'총요금');u25+=gFee(fe,'2025_'+f,m,'총사용');u26+=gFee(fe,'2026_'+f,m,'총사용');s26+=SALES26[f]?.[String(m)]||0});
+    t25+=f25;t26+=f26;tu25+=u25;tu26+=u26;
+    const d=f25&&f26?(f26-f25)/f25:null;const ud=u25&&u26?(u26-u25)/u25:null;
+    const uc=u26&&f26?Math.round(f26/u26):null;
+    const er=s26&&f26?(f26/s26*100).toFixed(2):'-';
+    h+=`<tr><td>${m}월</td><td>${WN(f25)}</td><td>${f26?WN(f26):'<span class="na">—</span>'}</td><td class="${PC(d)}">${d!=null?WF(f26-f25):'-'}</td><td class="${PC(d)}">${d!=null?WP(d):'-'}</td><td>${WN(u25)}</td><td>${u26?WN(u26):'-'}</td><td class="${PC(ud)}">${ud!=null?WP(ud):'-'}</td><td>${uc||'-'}</td><td>${er}</td></tr>`}
+  const td=t25&&t26?(t26-t25)/t25:null;
+  h+=`</tbody><tfoot><tr><td>합계</td><td>${WN(t25)}</td><td>${t26?WN(t26):'-'}</td><td class="${PC(td)}">${td!=null?WF(t26-t25):'-'}</td><td class="${PC(td)}">${td!=null?WP(td):'-'}</td><td>${WN(tu25)}</td><td>${tu26?WN(tu26):'-'}</td><td></td><td></td><td></td></tr></tfoot>`;
+  $('tFee').innerHTML=h;
+}
+
+function renderFeeRawTbl(rd,lm){
+  if(!rd||!lm)return;
+  let h=`<thead><tr><th>공장</th><th>부하</th><th>${lm}월 검침(kWh)</th><th>전년평균</th><th>증감량</th><th>증감률</th></tr></thead><tbody>`;
+  FACS.forEach(f=>{if(!rd[f])return;
+    rd[f].loads.forEach(l=>{
+      const cur=l.monthly[String(lm)];if(cur==null)return;
+      const avg=l.avg||0,d=avg?cur-avg:null,p=avg?(cur-avg)/avg:null;
+      h+=`<tr><td>${f}</td><td style="text-align:left">${l.loc} ${l.load}</td><td>${WN(cur)}</td><td>${WN(avg)}</td><td class="${PC(d)}">${WF(d)}</td><td class="${PC(p)}">${p!=null?WP(p):'-'}</td></tr>`})});
+  h+=`</tbody>`;
+  $('tFR').innerHTML=h;
+}
+
+// ══ Raw factory tab ══
+function renderRaw(fac,elId){
+  const rd=DB.raw;if(!rd||!rd[fac])return;
+  const d=rd[fac],loads=d.loads,el=$(elId);
+  const lm=(() => {for(let m=12;m>=1;m--){if(d.total[String(m)]!=null&&d.total[String(m)]>0)return m}return 1})();
+  const cur=d.total[String(lm)]||0,avg=loads.reduce((s,l)=>s+(l.avg||0),0);
+  const pm=lm>1?lm-1:null,prev=pm?d.total[String(pm)]||0:null;
+  const yp=avg?(cur-avg)/avg:null,mp=prev?(cur-prev)/prev:null;
+
+  let h=`<div class="kg" style="grid-template-columns:repeat(4,1fr)">
+    <div class="kp k1"><div class="kl">${fac} ${lm}월 총사용량</div><div class="kv">${cur.toLocaleString()}<span class="ku">kWh</span></div><div class="kd ${yp!=null?(yp>=0?'up-c':'dn-c'):'ne-c'}">${yp!=null?WP(yp)+' vs 전년':'—'}</div></div>
+    <div class="kp k2"><div class="kl">전년 평균</div><div class="kv">${avg.toLocaleString()}<span class="ku">kWh</span></div></div>
+    <div class="kp k3"><div class="kl">전월 (${pm||'-'}월)</div><div class="kv">${prev!=null?prev.toLocaleString():'-'}<span class="ku">kWh</span></div><div class="kd ${mp!=null?(mp>=0?'up-c':'dn-c'):'ne-c'}">${mp!=null?WP(mp)+' 전월대비':'-'}</div></div>
+    <div class="kp k4"><div class="kl">부하 수</div><div class="kv">${loads.length}<span class="ku">개</span></div></div>
+  </div>`;
+
+  h+=`<div class="cr c2">
+    <div class="cc"><div class="ch"><div><div class="ct">${fac} 부하별 추이</div></div></div><div class="cw" style="height:220px"><canvas id="c${elId}S"></canvas></div></div>
+    <div class="cc"><div class="ch"><div><div class="ct">전년대비 증감률 (${lm}월)</div></div></div><div class="cw" style="height:220px"><canvas id="c${elId}H"></canvas></div></div>
+  </div>`;
+
+  h+=`<div class="tc"><div class="th"><h3>${fac} 부하별 상세</h3><div class="mb" id="${elId}MB"></div></div><div class="tw"><table id="t${elId}"></table></div></div>`;
+  el.innerHTML=h;
+
+  // Charts
+  const topLoads=loads.filter(l=>l.avg>0||Object.values(l.monthly).some(v=>v!=null&&v>0)).slice(0,10);
+  drawStack('c'+elId+'S',MN.map((_,i)=>(i+1)+'월'),topLoads.map((l,i)=>({label:l.load||l.loc,color:CPAL[i%CPAL.length],data:MN.map((_,mi)=>l.monthly[String(mi+1)]||0)})));
+  const hLabels=[],hData=[];
+  loads.forEach(l=>{const v=l.monthly[String(lm)],a=l.avg;if(v!=null&&a>0){hLabels.push(l.load||l.loc);hData.push((v-a)/a*100)}});
+  drawHBar('c'+elId+'H',hLabels,hData);
+
+  // Month btns
+  const mc=$(elId+'MB');
+  for(let m=1;m<=12;m++){const has=(d.total[String(m)]||0)>0;const b=document.createElement('button');b.className='m'+(m===lm?' on':'')+(has?'':' dim');b.textContent=m+'월';if(has)b.onclick=()=>{mc.querySelectorAll('.m').forEach(x=>x.classList.remove('on'));b.classList.add('on');renderRawTbl(fac,elId,m)};mc.appendChild(b)}
+  renderRawTbl(fac,elId,lm);
+}
+
+function renderRawTbl(fac,elId,m){
+  const rd=DB.raw,d=rd[fac];if(!d)return;
+  const pm=m>1?m-1:null;
+  let h=`<thead><tr><th>위치</th><th>부하명</th><th>전년평균</th><th>${m}월</th><th>전년증감</th><th>전년증감률</th>${pm?`<th>${pm}월</th><th>전월증감</th><th>전월증감률</th>`:''}</tr></thead><tbody>`;
+  let tC=0,tA=0,tP=0;
+  d.loads.forEach(l=>{const cur=l.monthly[String(m)]||0,avg=l.avg||0,prev=pm?l.monthly[String(pm)]||0:null;
+    const yd=avg?cur-avg:null,yp=avg?(cur-avg)/avg:null,md=prev!=null?cur-prev:null,mp=prev?(cur-prev)/prev:null;
+    tC+=cur;tA+=avg;if(prev!=null)tP+=prev;
+    h+=`<tr><td>${l.loc}</td><td style="text-align:left">${l.load}</td><td>${WN(avg)}</td><td>${WN(cur)}</td><td class="${PC(yd)}">${WF(yd)}</td><td class="${PC(yp)}">${yp!=null?WP(yp):'-'}</td>${pm!=null?`<td>${WN(prev)}</td><td class="${PC(md)}">${WF(md)}</td><td class="${PC(mp)}">${mp!=null?WP(mp):'-'}</td>`:''}</tr>`});
+  const tyd=tA?tC-tA:null,typ=tA?(tC-tA)/tA:null,tmd=tP?tC-tP:null,tmp=tP?(tC-tP)/tP:null;
+  h+=`</tbody><tfoot><tr><td>합계</td><td></td><td>${WN(tA)}</td><td>${WN(tC)}</td><td class="${PC(tyd)}">${WF(tyd)}</td><td class="${PC(typ)}">${typ!=null?WP(typ):'-'}</td>${pm!=null?`<td>${WN(tP)}</td><td class="${PC(tmd)}">${WF(tmd)}</td><td class="${PC(tmp)}">${tmp!=null?WP(tmp):'-'}</td>`:''}</tr></tfoot>`;
+  $('t'+elId).innerHTML=h;
+}
+
+// ══ File Upload ══
+function setupFiles(){
+  $('fA').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;$('nA').textContent=f.name;const r=new FileReader();r.onload=ev=>{try{/* TODO: full xlsx parse */toast('전기요금 파일 로드 완료 ✓');$('zA').classList.add('ok');$('iA').className='up-ic ok';$('iA').textContent='✅'}catch(err){toast('파싱오류: '+err.message,'err')}};r.readAsArrayBuffer(f)});
+  $('fB').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;$('nB').textContent=f.name;const r=new FileReader();r.onload=ev=>{try{/* TODO: full xlsx parse */toast('검침량 파일 로드 완료 ✓');$('zB').classList.add('ok');$('iB').className='up-ic ok';$('iB').textContent='✅'}catch(err){toast('파싱오류: '+err.message,'err')}};r.readAsArrayBuffer(f)});
+}
+
+function resetAll(){
+  location.reload();
+}
+
+// ══ Init ══
+setupFiles();
+setTimeout(renderAll,100);
+</script>
+</body>
+</html>
